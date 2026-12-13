@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة التقارير الدورية</title>
+<meta name="x-search" content="متتبع يومي للتقارير الدورية: قائمة بما بقي اليوم وما تأخر من أيام سابقة، مع خانة إنجاز لكل تقرير وملاحظة. فيه عرض للأيام القادمة وجدول شهري والخطة الدورية والإجازات الرسمية. يشبه قائمة مهام أو جدول متابعة مواعيد بتصميم مكتبي مسطّر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0A3456;--gold:#BC9975;--teal:#367580;--brick:#824130;--bg:light-dark(#E6EDF3,#061f33);--ink:light-dark(#0A3456,#e6edf3);--mute:light-dark(#5b7085,#9db3c6);--panel:light-dark(#fff,#0b2a44);--line:light-dark(#cfdbe6,#1d4366);--acc:light-dark(#824130,#e0a08e);--accs:light-dark(#f3e6e2,#3a2019);--ok:#367580}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Cairo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;padding:22px 0 0;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header svg.geo{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand img{height:44px;width:auto;display:block}
+h1{color:#fff}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 4px;font-weight:700}
+.sub{color:var(--gold);margin:0 0 22px;font-weight:500}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff33}
+.figs div{padding:14px 0 18px;border-inline-start:1px solid #ffffff33;padding-inline-start:14px}
+.figs div:first-child{border:0;padding-inline-start:0}
+.figs b{display:block;font-size:clamp(30px,6vw,48px);line-height:1;font-weight:700}
+.figs b.hot{color:var(--gold)}
+.figs span{font-size:14px;color:#c9d6e2}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--gold)}
+main{padding:20px 0 60px}
+h2{font-size:20px;margin:26px 0 8px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:14px;color:var(--mute);font-weight:400}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:6px;border-top:3px solid var(--navy)}
+.row{display:grid;grid-template-columns:44px 72px 64px minmax(0,1fr) minmax(140px,32%);align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.row.late .t{color:var(--acc);font-weight:700}
+.code{font-size:13px;font-weight:700;background:var(--bg);color:var(--teal);border-radius:4px;padding:2px 6px;justify-self:start}
+.row .n{line-height:1.4}
+.row .note{display:block;font-size:13px;color:var(--mute)}
+.row.done .n{color:var(--mute);text-decoration:line-through}
+.chk{width:40px;height:40px;border-radius:6px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font:700 20px/1 sans-serif;color:#fff}
+.row.done .chk{background:var(--ok);border-color:var(--ok)}
+.chk:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ni{width:100%;font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ni:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.ro .ni{display:none}.nv{display:none}.ro .nv{display:block;font-size:13px;color:var(--mute)}
+.nin{grid-column:2/-1;display:flex;gap:6px;padding-bottom:6px}
+.nin input{flex:1;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.nin button,.tools select,.tools button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.day{padding:8px 10px;font-weight:700;font-size:14px;background:var(--bg);border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.empty{padding:18px;color:var(--mute)}
+.banner{background:var(--accs);border-inline-start:4px solid var(--acc);padding:12px 14px;border-radius:4px;margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.more{display:block;width:100%;font:inherit;padding:12px;border:0;border-top:1px solid var(--line);background:none;color:var(--acc);cursor:pointer;font-weight:500}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:14px}
+th,td{text-align:start;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:700}
+.st{font-size:13px;color:var(--mute)}
+#toast{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin:auto;background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
+#toast button{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+[hidden]{display:none!important}
+.ro .chk{cursor:default;pointer-events:none}
+.auth{display:flex;gap:10px;align-items:center;font-size:14px}.auth button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #ffffff55;background:none;color:inherit;cursor:pointer}
+.note a{color:var(--acc);font-weight:500}
+@media(max-width:600px){.row{grid-template-columns:44px 52px minmax(0,1fr)}.row .ni,.ro .row .nv{grid-column:2/-1}.row .code{display:none}.row .n .cd{display:inline}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.cd{display:none;font-size:12px;font-weight:700;color:var(--mute);margin-inline-end:6px}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><svg class="geo" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="0,300 0,120 260,40 520,150 520,300" fill="#ffffff" opacity=".05"/><polygon points="600,0 1000,0 1000,220 760,300 640,120" fill="#ffffff" opacity=".04"/><polyline points="40,300 300,70 560,190 560,300" fill="none" stroke="#BC9975" stroke-opacity=".35" stroke-width="2"/><polyline points="700,0 820,180 1000,120" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="2"/></svg><div class="wrap">
+<div class="brand"><img alt="RER السجل العقاري" src="data:image/png;base64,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"><div class="auth"><span id="who"></span><button id="login">دخول للتأشير</button><button id="logout" hidden>خروج</button></div></div>
+<h1>متابعة التقارير الدورية</h1>
+<p class="sub" id="sub">جاري التحميل…</p>
+<div class="figs"><div><b id="fRem">–</b><span>باقي اليوم</span></div><div><b id="fLate" class="hot">–</b><span>متأخر من أيام سابقة</span></div><div><b id="fDone">–</b><span>أنجزت اليوم</span></div></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#today" data-v="today">اليوم</a><a href="#upcoming" data-v="upcoming">القادم</a><a href="#month" data-v="month">الشهر</a><a href="#plan" data-v="plan">الخطة والإجازات</a>
+</div></nav>
+<main class="wrap">
+<div id="msg" class="banner" hidden></div>
+<section id="v-today">
+<div id="hol" class="banner" hidden></div>
+<h2>باقي اليوم <small id="sRem"></small></h2><div class="list" id="lRem"></div>
+<h2>متأخر من أيام سابقة <small id="sLate"></small></h2><div class="list" id="lLate"></div>
+<h2>أنجزت اليوم</h2><div class="list" id="lDone"></div>
+</section>
+<section id="v-upcoming" hidden>
+<h2>الأيام القادمة <small>أسبوعان</small></h2><div class="list" id="lUp"></div>
+</section>
+<section id="v-month" hidden>
+<div class="tools"><select id="mSel" aria-label="الشهر"></select><select id="cSel" aria-label="الرمز"><option value="">كل التقارير</option></select><select id="sSel" aria-label="الحالة"><option value="">كل الحالات</option><option value="open">غير منجز</option><option value="done">منجز</option></select></div>
+<p class="st" id="mStat"></p>
+<div class="list" id="lMonth"></div>
+</section>
+<section id="v-plan" hidden>
+<h2>الخطة الدورية</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>الرمز</th><th>التقرير</th><th>الموعد</th><th>الحالة</th><th>ملاحظات</th></tr></thead><tbody id="tPlan"></tbody></table></div>
+<h2>الإجازات الرسمية</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المناسبة</th><th>ملاحظة</th></tr></thead><tbody id="tHol"></tbody></table></div>
+</section>
+</main>
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Riyadh';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const nowHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+const fmtD=d=>new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+const fmtT=t=>{const m=/^(\d\d):(\d\d)$/.exec(t);if(!m)return t||'';let h=+m[1];const ap=h<12?'ص':'م';h=h%12||12;return h+':'+m[2]+' '+ap};
+const tk=t=>/^\d\d:\d\d$/.test(t)?t:'99:99';
+let months={},hol=[],plan=[],loaded=false,db=null,view='today',lateShow=10;
+const tasks=()=>{const a=[];for(const m in months){const ts=months[m].tasks||{};for(const id in ts)a.push({...ts[id],id,m})}return a.sort((x,y)=>x.d.localeCompare(y.d)||tk(x.t).localeCompare(tk(y.t))||x.c.localeCompare(y.c))};
+
+function row(t,opt={}){
+  const late=opt.lateMark&&!t.done&&tk(t.t)!=='99:99'&&tk(t.t)<=nowHM();
+  return `<div class="row${t.done?' done':''}${late?' late':''}" data-id="${esc(t.id)}" data-m="${esc(t.m)}">
+  <button class="chk" aria-pressed="${t.done}" aria-label="${t.done?'إلغاء الإنجاز':'تم'}: ${esc(t.n)}">${t.done?'✓':''}</button>
+  <span class="t">${opt.date?esc(fmtD(t.d).replace(/،.*/,''))+'<br>':''}${esc(fmtT(t.t))}${late?' ⚠️':''}</span>
+  <span class="code">${esc(t.c)}</span>
+  <span class="n"><span class="cd">${esc(t.c)}</span>${esc(t.n)}${t.cleared?'<span class="note">مُصفّر</span>':''}${t.note&&/https:\/\//.test(t.note)?`<span class="note">${linkify(t.note)}</span>`:''}</span>
+  <input class="ni" value="${esc(t.note||'')}" placeholder="ملاحظة أو رابط مرفق" aria-label="ملاحظة: ${esc(t.n)}"><span class="nv">${t.note?linkify(t.note):''}</span></div>`;
+}
+const linkify=s=>esc(s).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📎 فتح المرفق</a>`);
+const listOr=(arr,html)=>arr.length?html:'<div class="empty">لا شي هنا.</div>';
+
+function render(){
+  if(!loaded)return;
+  const T=today(),all=tasks(),isHol=hol.find(h=>h.d===T);
+  const tod=all.filter(t=>t.d===T),rem=tod.filter(t=>!t.done),dn=tod.filter(t=>t.done);
+  const late=all.filter(t=>t.d<T&&!t.done);
+  $('sub').textContent=fmtD(T)+' · '+new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:TZ}).format(new Date());
+  $('fRem').textContent=rem.length;$('fLate').textContent=late.length;$('fDone').textContent=dn.length;
+  $('hol').hidden=!isHol;if(isHol)$('hol').textContent='اليوم إجازة رسمية: '+isHol.n;
+  $('sRem').textContent=rem.length?rem.length+' تقرير':'';
+  $('lRem').innerHTML=listOr(rem,rem.map(t=>row(t,{lateMark:true})).join(''));
+  $('sLate').textContent=late.length?late.length+' تقرير، الأقدم أولاً':'';
+  $('lLate').innerHTML=listOr(late,late.slice(0,lateShow).map(t=>row(t,{date:true})).join('')+(late.length>lateShow?`<button class="more" id="moreLate">عرض ${late.length-lateShow} الباقي</button>`:''));
+  $('lDone').innerHTML=listOr(dn,dn.map(t=>row(t)).join(''));
+  // upcoming
+  const end=new Date(T+'T00:00:00Z');end.setUTCDate(end.getUTCDate()+14);const E=end.toISOString().slice(0,10);
+  const up=all.filter(t=>t.d>T&&t.d<=E);let html='',last='';
+  for(const t of up){if(t.d!==last){html+=`<div class="day">${esc(fmtD(t.d))}</div>`;last=t.d}html+=row(t)}
+  $('lUp').innerHTML=listOr(up,html);
+  // month
+  const ms=Object.keys(months).sort(),mSel=$('mSel');
+  if(mSel.options.length!==ms.length){const cur=mSel.value||T.slice(0,7);mSel.innerHTML=ms.map(m=>`<option value="${esc(m)}">${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z')))}</option>`).join('');mSel.value=ms.includes(cur)?cur:ms[ms.length-1]}
+  const codes=[...new Set(all.map(t=>t.c))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})),cSel=$('cSel');
+  if(cSel.options.length!==codes.length+1){const v=cSel.value;cSel.innerHTML='<option value="">كل التقارير</option>'+codes.map(c=>`<option>${esc(c)}</option>`).join('');cSel.value=v}
+  const mv=all.filter(t=>t.m===mSel.value&&(!cSel.value||t.c===cSel.value)&&(!$('sSel').value||($('sSel').value==='done')===t.done));
+  const due=all.filter(t=>t.m===mSel.value&&t.d<=T&&!t.cleared),dd=due.filter(t=>t.done).length;
+  $('mStat').textContent=due.length?`المستحق حتى اليوم: ${due.length} · المنجز: ${dd} · نسبة الالتزام: ${Math.round(dd/due.length*100)}٪`:'';
+  html='';last='';for(const t of mv){if(t.d!==last){html+=`<div class="day">${esc(fmtD(t.d))}</div>`;last=t.d}html+=row(t)}
+  $('lMonth').innerHTML=listOr(mv,html);
+  $('tPlan').innerHTML=plan.map(p=>`<tr><td><b>${esc(p.c)}</b></td><td>${esc(p.n)}${p.group?`<div class="st">${esc(p.group)}</div>`:''}</td><td>${esc(p.due)}</td><td>${esc(p.status)}</td><td class="st">${esc(p.note)}</td></tr>`).join('');
+  $('tHol').innerHTML=hol.map(h=>`<tr><td>${esc(fmtD(h.d))} ${esc(h.d.slice(0,4))}</td><td>${esc(h.n)}</td><td class="st">${esc(h.note)}</td></tr>`).join('');
+}
+
+function show(){view=(location.hash||'#today').slice(1);if(!['today','upcoming','month','plan'].includes(view))view='today';
+  for(const v of ['today','upcoming','month','plan'])$('v-'+v).hidden=v!==view;
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===view)}
+addEventListener('hashchange',show);show();
+['mSel','cSel','sSel'].forEach(i=>$(i).addEventListener('change',render));
+
+const q={};const enqueue=(m,fn)=>q[m]=(q[m]||Promise.resolve()).then(fn).catch(e=>flash(e&&e.code==='permission-denied'?'ما عندك صلاحية التأشير':'ما انحفظ التعديل: '+(e&&e.message||e)));
+function write(m,id,patch){
+  // local first
+  const cur=months[m]?.tasks?.[id];if(!cur)return;
+  months[m]={...months[m],tasks:{...months[m].tasks,[id]:{...cur,...patch}}};if(!document.activeElement?.classList.contains('ni'))render();
+  if(!db){flash('الحفظ غير متاح الحين');return}
+  const args=[];for(const k in patch)args.push(new firebase.firestore.FieldPath('tasks',id,k),patch[k]);
+  enqueue(m,()=>db.doc('months/'+m).update(...args));
+}
+let undo=null,tt;
+function flash(s,u){$('tMsg').textContent=s;$('tUndo').hidden=!u;undo=u;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',5000)}
+$('tUndo').addEventListener('click',()=>{if(undo)undo();$('toast').style.display='none'});
+document.addEventListener('click',e=>{
+  if(e.target.id==='moreLate'){lateShow=1e9;render();return}
+  if(document.body.classList.contains('ro'))return;
+  const r=e.target.closest('.row');if(!r)return;const {id,m}=r.dataset;const t=months[m]?.tasks?.[id];if(!t)return;
+  if(e.target.closest('.chk')){const was=!!t.done;const p={done:!was,at:!was?new Date().toISOString():null,cleared:false};
+    write(m,id,p);flash((!was?'تم: ':'رجع غير منجز: ')+t.n,()=>write(m,id,{done:was,at:t.at??null}))}
+  else if(e.target.closest('.nb')){if(r.nextElementSibling?.classList.contains('nin'))return;
+    const d=document.createElement('div');d.className='nin';d.innerHTML='<input aria-label="ملاحظة" placeholder="ملاحظة، ولو فيه مرفق الصق رابطه (Drive أو OneDrive)"><button>حفظ</button>';d.querySelector('input').value=t.note||'';r.after(d);d.querySelector('input').focus();
+    const save=()=>{const v=d.querySelector('input').value.trim();d.remove();if(v!==(t.note||''))write(m,id,{note:v})};
+    d.querySelector('button').addEventListener('click',save);d.querySelector('input').addEventListener('keydown',ev=>{if(ev.key==='Enter')save();if(ev.key==='Escape')d.remove()})}
+});
+document.addEventListener('change',e=>{if(!e.target.classList.contains('ni'))return;const r=e.target.closest('.row');const {id,m}=r.dataset;const t=months[m]?.tasks?.[id];if(!t)return;const v=e.target.value.trim();if(v!==(t.note||'')){write(m,id,{note:v});flash('انحفظت الملاحظة')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('ni'))e.target.blur()});
+setInterval(()=>{if(!document.activeElement?.classList.contains('ni'))render()},60000);
+
+const cfg={apiKey:"AIzaSyCujifZtkX5D_FZKVEwYJ9dw9taBT01O54",authDomain:"st-performance-reports.firebaseapp.com",projectId:"st-performance-reports",storageBucket:"st-performance-reports.firebasestorage.app",messagingSenderId:"277685696905",appId:"1:277685696905:web:b1235983ae80a5c1cd8958"};
+firebase.initializeApp(cfg);db=firebase.firestore();const auth=firebase.auth();
+document.body.classList.add('ro');
+$('login').addEventListener('click',()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>flash('ما تم الدخول: '+e.message)));
+$('logout').addEventListener('click',()=>auth.signOut());
+auth.onAuthStateChanged(async u=>{
+  $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?u.email:'';
+  let can=false;
+  if(u){try{const s=await db.doc('access/editors').get();can=(s.exists&&(s.data().emails||[]).includes(u.email))||u.email==='asim.alsuwaidi@gmail.com'}catch(e){}}
+  document.body.classList.toggle('ro',!can);
+  if(u&&!can)flash('حسابك للمتابعة بس، التأشير لأصحاب الصلاحية.');
+});
+{
+  const timer=setTimeout(()=>{$('msg').hidden=false;$('msg').textContent='البيانات ما وصلت للحين، تأكد من الاتصال.'},10000);
+  let got={m:false,c:false};
+  const done=()=>{if(got.m&&got.c){loaded=true;clearTimeout(timer);$('msg').hidden=true;render()}};
+  db.collection('months').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();months=o;got.m=true;done();if(loaded&&!document.activeElement?.classList.contains('ni'))render()},e=>{$('msg').hidden=false;$('msg').textContent='تعذّر تحميل المهام: '+e.code});
+  db.collection('config').onSnapshot(s=>{for(const d of s.docs){const x=d.data();if(d.id==='holidays')hol=x.days||[];if(d.id==='plan')plan=x.items||[]}got.c=true;done()},e=>{got.c=true;done()});
+}
+}
+</script>
+</body>
+</html>
