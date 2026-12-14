@@ -65,6 +65,17 @@ th{background:var(--bg);font-weight:700}
 #toast{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin:auto;background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
 #toast button{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;min-height:40px}
 [hidden]{display:none!important}
+.own,.oc{display:none}.owner .own{display:block}.owner .oc{display:table-cell}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.dan{background:var(--brick);border-color:var(--brick);color:#fff}.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 12px;font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.fg input,.fg select,#permIn{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.fg label.ck{flex-direction:row;align-items:center;gap:8px}.fg label.ck input{min-height:auto;width:20px;height:20px}
+.perm{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}.perm:first-child{border-top:0}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:20;padding:16px}.dlg .card{max-width:420px;width:100%}
 .ro .chk{cursor:default;pointer-events:none}
 .auth{display:flex;gap:10px;align-items:center;font-size:14px}.auth button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #ffffff55;background:none;color:inherit;cursor:pointer}
 .note a{color:var(--acc);font-weight:500}
@@ -101,11 +112,37 @@ th{background:var(--bg);font-weight:700}
 <div class="list" id="lMonth"></div>
 </section>
 <section id="v-plan" hidden>
+<div class="own tools" style="margin-top:12px"><button class="btn pri" id="addRep" type="button">+ إضافة تقرير</button></div>
+<form id="repForm" class="card" hidden>
+<h3 id="fTitle">إضافة تقرير</h3>
+<div class="fg">
+<label>الرمز<input name="c" required maxlength="12" pattern="[A-Za-z0-9\-]+" placeholder="مثلاً M13"></label>
+<label>اسم التقرير<input name="n" required></label>
+<label>التكرار<select name="f"><option>يومي</option><option>أسبوعي</option><option>شهري</option><option>ربعي</option></select></label>
+<label data-f="أسبوعي">اليوم<select name="day"><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></label>
+<label data-f="شهري ربعي"><span id="wdLbl">رقم يوم العمل في الشهر</span><input name="wd" type="number" min="1" max="22" value="1"></label>
+<label>الوقت<input name="t" type="time" value="10:00"></label>
+<label class="ck"><input type="checkbox" name="allday">خلال اليوم (بدون وقت محدد)</label>
+<label>يبدأ من<input name="from" type="date"></label>
+<label>المجموعة / المراحل<input name="group"></label>
+<label>عنوان البريد<input name="mail"></label>
+<label>ملاحظات<input name="note"></label>
+</div>
+<div class="tools" style="margin-top:12px"><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" id="fCancel">إلغاء</button></div>
+<p class="st" id="fMsg">المواعيد تنحسب على أيام العمل (الأحد إلى الخميس) بدون الإجازات الرسمية، لين نهاية ديسمبر 2027. المواعيد المنجزة ما تتغيّر.</p>
+</form>
 <h2>الخطة الدورية</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>الرمز</th><th>التقرير</th><th>الموعد</th><th>الحالة</th><th>ملاحظات</th></tr></thead><tbody id="tPlan"></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>الرمز</th><th>التقرير</th><th>الموعد</th><th>الحالة</th><th>ملاحظات</th><th class="oc">إجراء</th></tr></thead><tbody id="tPlan"></tbody></table></div>
 <h2>الإجازات الرسمية</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المناسبة</th><th>ملاحظة</th></tr></thead><tbody id="tHol"></tbody></table></div>
+<div class="own">
+<h2>الصلاحيات <small>اللي يقدرون يأشّرون ويكتبون ملاحظات</small></h2>
+<div class="list" id="permList"></div>
+<div class="tools" style="margin-top:8px"><input id="permIn" type="email" placeholder="name@gmail.com" aria-label="إيميل Gmail"><button class="btn pri" id="permAdd" type="button">إضافة</button></div>
+<p class="st">أي أحد معه الرابط يقدر يشوف الصفحة. الإضافة هنا للتأشير والملاحظات بس، وإدارة الخطة والصلاحيات لك أنت.</p>
+</div>
 </section>
+<div id="dlg" class="dlg" hidden><div class="card" role="dialog" aria-modal="true"><p id="dlgMsg"></p><div class="tools"><button class="btn dan" id="dlgYes" type="button">احذف</button><button class="btn" id="dlgNo" type="button">إلغاء</button></div></div></div>
 </main>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -164,7 +201,8 @@ function render(){
   $('mStat').textContent=due.length?`المستحق حتى اليوم: ${due.length} · المنجز: ${dd} · نسبة الالتزام: ${Math.round(dd/due.length*100)}٪`:'';
   html='';last='';for(const t of mv){if(t.d!==last){html+=`<div class="day">${esc(fmtD(t.d))}</div>`;last=t.d}html+=row(t)}
   $('lMonth').innerHTML=listOr(mv,html);
-  $('tPlan').innerHTML=plan.map(p=>`<tr><td><b>${esc(p.c)}</b></td><td>${esc(p.n)}${p.group?`<div class="st">${esc(p.group)}</div>`:''}</td><td>${esc(p.due)}</td><td>${esc(p.status)}</td><td class="st">${esc(p.note)}</td></tr>`).join('');
+  $('tPlan').innerHTML=plan.map(p=>`<tr><td><b>${esc(p.c)}</b></td><td>${esc(p.n)}${p.group?`<div class="st">${esc(p.group)}</div>`:''}</td><td>${esc(p.due)}</td><td>${esc(p.status)}</td><td class="st">${esc(p.note)}</td><td class="oc"><button class="btn sm pe" data-c="${esc(p.c)}" type="button">تعديل</button> <button class="btn sm pd" data-c="${esc(p.c)}" type="button">حذف</button></td></tr>`).join('');
+  renderPerm();
   $('tHol').innerHTML=hol.map(h=>`<tr><td>${esc(fmtD(h.d))} ${esc(h.d.slice(0,4))}</td><td>${esc(h.n)}</td><td class="st">${esc(h.note)}</td></tr>`).join('');
 }
 
@@ -201,6 +239,92 @@ document.addEventListener('change',e=>{if(!e.target.classList.contains('ni'))ret
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('ni'))e.target.blur()});
 setInterval(()=>{if(!document.activeElement?.classList.contains('ni'))render()},60000);
 
+const OWNER='asim.alsuwaidi@gmail.com',END='2027-12-31',WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+let isOwner=false,editors=[],editing=null;
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dow=d=>new Date(d+'T00:00:00Z').getUTCDay();
+const isWork=d=>dow(d)<=4&&!hol.some(h=>h.d===d);
+function parsePlan(p){
+  if(p.sched)return p.sched;
+  const due=p.due||'',m=/–\s*(.+)$/.exec(due),tt=m?m[1].trim():'';const t=/^\d\d?:\d\d$/.test(tt)?tt.padStart(5,'0'):'خلال اليوم';
+  let r;
+  if(/كل يوم عمل/.test(due))r={f:'يومي'};
+  else if((r=/يوم العمل (\d+) قبل نهاية الربع/.exec(due)))r={f:'ربعي',wd:+r[1]};
+  else if((r=/يوم العمل (\d+) من الشهر/.exec(due)))r={f:'شهري',wd:+r[1]};
+  else if((r=/كل (\S+)/.exec(due)))r={f:'أسبوعي',day:r[1].replace(/^ال?/,'ال').replace('الالا','الا')};
+  else r={f:p.f||'يومي'};
+  return {...r,t};
+}
+function dueText(s){const t=s.t;return s.f==='يومي'?'كل يوم عمل – '+t:s.f==='أسبوعي'?'كل '+s.day+' – '+t:s.f==='شهري'?'يوم العمل '+s.wd+' من الشهر – '+t:'يوم العمل '+s.wd+' قبل نهاية الربع – '+t}
+function genDates(s,from,to){
+  const out=[];
+  if(s.f==='يومي'){for(let d=from;d<=to;d=addD(d,1))if(isWork(d))out.push(d)}
+  else if(s.f==='أسبوعي'){const k=WD.indexOf(s.day);for(let d=from;d<=to;d=addD(d,1))if(dow(d)===k){let x=d;while(!isWork(x))x=addD(x,-1);if(isWork(x)&&x>=from)out.push(x)}}
+  else{const y0=+from.slice(0,4),y1=+to.slice(0,4);
+    for(let y=y0;y<=y1;y++)for(let mo=1;mo<=12;mo++){
+      if(s.f==='ربعي'&&mo%3)continue;
+      const st=s.f==='ربعي'?`${y}-${String(mo-2).padStart(2,'0')}-01`:`${y}-${String(mo).padStart(2,'0')}-01`;
+      const en=addD(`${mo===12?y+1:y}-${String(mo===12?1:mo+1).padStart(2,'0')}-01`,-1);
+      const w=[];for(let d=st;d<=en;d=addD(d,1))if(isWork(d))w.push(d);
+      const pick=s.f==='ربعي'?w[w.length-s.wd]:w[s.wd-1];
+      if(pick&&pick>=from&&pick<=to)out.push(pick)}}
+  return out;
+}
+function showForm(p){
+  editing=p||null;const F=$('repForm');F.reset();F.hidden=false;$('fTitle').textContent=p?'تعديل '+p.c:'إضافة تقرير';
+  F.from.value=addD(today(),1);
+  if(p){const s=parsePlan(p);F.c.value=p.c;F.n.value=p.n;F.f.value=s.f;if(s.day)F.day.value=s.day;if(s.wd)F.wd.value=s.wd;
+    if(s.t==='خلال اليوم')F.allday.checked=true;else F.t.value=s.t;F.group.value=p.group||'';F.mail.value=p.mail||'';F.note.value=p.note||''}
+  syncForm();F.scrollIntoView({behavior:'smooth',block:'start'});F.n.focus();
+}
+function syncForm(){const F=$('repForm');for(const l of F.querySelectorAll('[data-f]'))l.hidden=!l.dataset.f.split(' ').includes(F.f.value);
+  $('wdLbl').textContent=F.f.value==='ربعي'?'رقم يوم العمل من نهاية الربع':'رقم يوم العمل في الشهر';F.t.disabled=F.allday.checked}
+$('repForm').addEventListener('change',syncForm);
+$('addRep').addEventListener('click',()=>showForm(null));
+$('fCancel').addEventListener('click',()=>{$('repForm').hidden=true;editing=null});
+async function applyPlan(oldC,item,from){
+  const all=tasks(),ops={},put=(m,k,v)=>{(ops[m]=ops[m]||{s:{},d:[]}).s[k]=v};
+  const codes=[oldC,item&&item.c].filter(Boolean);
+  for(const t of all)if(codes.includes(t.c)&&t.d>=from&&!t.done)(ops[t.m]=ops[t.m]||{s:{},d:[]}).d.push(t.id);
+  let n=0;
+  if(item){for(const d of genDates(item.sched,from,END)){const id=d+'_'+item.c,m=d.slice(0,7);const ex=months[m]?.tasks?.[id];if(ex&&ex.done)continue;
+    put(m,id,{d,t:item.sched.t,c:item.c,n:item.n,f:item.f,done:false});n++}}
+  const b=db.batch();
+  for(const m in ops){const o=ops[m];const dels=o.d.filter(id=>!o.s[id]);
+    if(Object.keys(o.s).length)b.set(db.doc('months/'+m),{month:m,tasks:o.s},{merge:true});
+    if(dels.length){const a=[];for(const id of dels)a.push(new firebase.firestore.FieldPath('tasks',id),firebase.firestore.FieldValue.delete());b.update(db.doc('months/'+m),...a)}}
+  const items=plan.filter(p=>p.c!==oldC&&(!item||p.c!==item.c));
+  if(item){const i=plan.findIndex(p=>p.c===oldC);items.splice(i<0?items.length:Math.min(i,items.length),0,item)}
+  b.set(db.doc('config/plan'),{items});
+  await b.commit();plan=items;render();return n;
+}
+$('repForm').addEventListener('submit',async e=>{e.preventDefault();const F=e.target;
+  const c=F.c.value.trim().toUpperCase(),from=F.from.value||addD(today(),1);
+  if(!/^[A-Z0-9-]+$/.test(c)){$('fMsg').textContent='الرمز لازم يكون حروف إنجليزية وأرقام بس.';return}
+  if(plan.some(p=>p.c===c&&p.c!==editing?.c)){$('fMsg').textContent='الرمز '+c+' موجود من قبل.';return}
+  const sched={f:F.f.value,t:F.allday.checked?'خلال اليوم':F.t.value};
+  if(sched.f==='أسبوعي')sched.day=F.day.value;if(sched.f==='شهري'||sched.f==='ربعي')sched.wd=Math.max(1,+F.wd.value||1);
+  const item={c,n:F.n.value.trim(),f:sched.f,due:dueText(sched),sched,status:'نشط',group:F.group.value.trim(),mail:F.mail.value.trim(),note:F.note.value.trim()};
+  try{const n=await applyPlan(editing?.c,item,from);F.hidden=true;editing=null;flash('انحفظ '+c+' · '+n+' موعد من '+from)}
+  catch(err){$('fMsg').textContent='ما انحفظ: '+(err.code==='permission-denied'?'لازم تدخل بحسابك':err.message)}
+});
+let pendingDel=null;
+document.addEventListener('click',e=>{
+  const pe=e.target.closest('.pe'),pd=e.target.closest('.pd');
+  if(pe){showForm(plan.find(p=>p.c===pe.dataset.c))}
+  if(pd){pendingDel=pd.dataset.c;$('dlgMsg').textContent='تحذف '+pendingDel+' من الخطة؟ تنشال مواعيده القادمة غير المنجزة، والمنجز قبل يبقى في السجل.';$('dlg').hidden=false;$('dlgNo').focus()}
+});
+$('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true;pendingDel=null});
+$('dlgYes').addEventListener('click',async()=>{const c=pendingDel;$('dlg').hidden=true;pendingDel=null;
+  try{await applyPlan(c,null,today());flash('انحذف '+c+' من الخطة')}catch(err){flash('ما انحذف: '+err.message)}});
+function renderPerm(){if(!isOwner)return;$('permList').innerHTML=editors.length?editors.map(m=>`<div class="perm"><span>${esc(m)}</span><button class="btn sm pr" data-m="${esc(m)}" type="button">إزالة</button></div>`).join(''):'<div class="empty">ما فيه أحد مضاف للحين.</div>'}
+async function saveEditors(list){await db.doc('access/editors').set({emails:list});editors=list;renderPerm()}
+$('permAdd').addEventListener('click',async()=>{const v=$('permIn').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){flash('اكتب إيميل صحيح');return}
+  if(editors.includes(v)){flash('موجود من قبل');return}
+  try{await saveEditors([...editors,v]);$('permIn').value='';flash('انضاف '+v)}catch(err){flash('ما انضاف: '+err.message)}});
+$('permList').addEventListener('click',async e=>{const b=e.target.closest('.pr');if(!b)return;
+  try{await saveEditors(editors.filter(m=>m!==b.dataset.m));flash('انشال '+b.dataset.m)}catch(err){flash('ما انشال: '+err.message)}});
 const cfg={apiKey:"AIzaSyCujifZtkX5D_FZKVEwYJ9dw9taBT01O54",authDomain:"st-performance-reports.firebaseapp.com",projectId:"st-performance-reports",storageBucket:"st-performance-reports.firebasestorage.app",messagingSenderId:"277685696905",appId:"1:277685696905:web:b1235983ae80a5c1cd8958"};
 firebase.initializeApp(cfg);db=firebase.firestore();const auth=firebase.auth();
 document.body.classList.add('ro');
@@ -208,9 +332,9 @@ $('login').addEventListener('click',()=>auth.signInWithPopup(new firebase.auth.G
 $('logout').addEventListener('click',()=>auth.signOut());
 auth.onAuthStateChanged(async u=>{
   $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?u.email:'';
-  let can=false;
-  if(u){try{const s=await db.doc('access/editors').get();can=(s.exists&&(s.data().emails||[]).includes(u.email))||u.email==='asim.alsuwaidi@gmail.com'}catch(e){}}
-  document.body.classList.toggle('ro',!can);
+  let can=false;isOwner=!!u&&u.email===OWNER;
+  if(u){try{const s=await db.doc('access/editors').get();editors=(s.exists&&s.data().emails)||[];can=editors.includes(u.email)||isOwner}catch(e){}}
+  document.body.classList.toggle('ro',!can);document.body.classList.toggle('owner',isOwner);renderPerm();
   if(u&&!can)flash('حسابك للمتابعة بس، التأشير لأصحاب الصلاحية.');
 });
 {
